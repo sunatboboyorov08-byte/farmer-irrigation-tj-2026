@@ -25,10 +25,6 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
-          const rootAppJs = path.resolve(__dirname, 'app.js');
-          if (fs.existsSync(distDir) && fs.existsSync(rootAppJs)) {
-            fs.copyFileSync(rootAppJs, path.resolve(distDir, 'app.js'));
-          }
         },
       },
     ],

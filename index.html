@@ -23,9 +23,21 @@
   />
   <link rel="stylesheet" href="./style.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
-  <script src="./app.js" defer></script>
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
+  <!-- GOOGLE MAPS QUOTA NOTICE BANNER (SHOWN ONLY ON QUOTA EXCEEDED) -->
+  <div id="gmp-quota-banner" class="gmp-quota-banner is-hidden no-print" role="status">
+    <span>
+      Google Maps Platform quota reached. If you are the app owner, visit
+      <a
+        href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+        target="_blank"
+        rel="noopener noreferrer"
+      >maps developer site</a>
+      for instructions to update your account.
+    </span>
+  </div>
   <!-- TOP HEADER -->
   <header class="site-header no-print">
     <div class="container header-inner">
@@ -78,6 +90,29 @@
           <label for="district-select" class="sr-only" id="district-select-label">Район Таджикистана</label>
           <select id="district-select" class="select-field"></select>
           <p id="district-note" class="meta-note"></p>
+
+          <!-- INTERACTIVE TAJIKISTAN MAP SELECTOR -->
+          <div class="map-widget">
+            <div class="map-toolbar">
+              <div class="map-toolbar-text">
+                <div id="map-title" class="map-title">Карта Таджикистана</div>
+                <div id="map-hint" class="map-hint">Найдите любой город или район Таджикистана либо нажмите на метку на карте.</div>
+              </div>
+              <div class="map-toolbar-actions">
+                <button type="button" id="btn-map-all-districts" class="btn-mini">Все 8 полигонов</button>
+                <button type="button" id="btn-map-country" class="btn-mini">Весь Таджикистан</button>
+              </div>
+            </div>
+
+            <div id="map-search-slot" class="map-search-slot"></div>
+
+            <div class="map-frame">
+              <div id="tajikistan-map" class="tajikistan-map" aria-label="Интерактивная карта Таджикистана"></div>
+              <div id="map-status-overlay" class="map-status-overlay is-hidden"></div>
+            </div>
+
+            <div id="map-selected-info" class="map-selected-info is-hidden"></div>
+          </div>
         </section>
 
         <!-- STEP 2: PUMP CASCADE LIFT LEVEL + ELECTRICITY & WATER TARIFFS -->
@@ -279,13 +314,55 @@
           <div class="export-row">
             <div>
               <h3 id="memo-title" class="export-title">Памятка фермера</h3>
-              <p id="memo-desc" class="section-hint">Сохраните расчёт в Excel (CSV) или распечатайте лист.</p>
+              <p id="memo-desc" class="section-hint">Сохраните расчёт в Google Sheets (Google Drive), Excel (CSV) или распечатайте лист.</p>
             </div>
             <div class="export-actions">
+              <button type="button" id="btn-gsheets" class="btn-sheets">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="8" y1="13" x2="16" y2="13"/>
+                  <line x1="8" y1="17" x2="16" y2="17"/>
+                  <line x1="12" y1="10" x2="12" y2="20"/>
+                </svg>
+                <span id="btn-gsheets-label">Сохранить в Google Sheets</span>
+              </button>
               <button type="button" id="btn-csv" class="btn-primary">Скачать CSV</button>
               <button type="button" id="btn-print" class="btn-secondary">Печать памятки</button>
             </div>
           </div>
+
+          <!-- GOOGLE WORKSPACE AUTH BAR -->
+          <div id="google-auth-bar" class="google-auth-bar">
+            <div id="google-signin-wrap" class="google-signin-wrap">
+              <button type="button" id="btn-google-signin" class="gsi-material-button">
+                <div class="gsi-material-button-state"></div>
+                <div class="gsi-material-button-content-wrapper">
+                  <div class="gsi-material-button-icon">
+                    <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display: block;">
+                      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                      <path fill="none" d="M0 0h48v48H0z"></path>
+                    </svg>
+                  </div>
+                  <span id="btn-google-signin-label" class="gsi-material-button-contents">Sign in with Google</span>
+                </div>
+              </button>
+              <span id="google-auth-hint" class="google-auth-hint">Войдите через Google, чтобы сохранять расчёты как новый файл Google Sheets на Google Drive.</span>
+            </div>
+
+            <div id="google-user-wrap" class="google-user-wrap is-hidden">
+              <div class="google-user-meta">
+                <span class="google-user-dot" aria-hidden="true"></span>
+                <span id="google-user-label" class="google-user-label"></span>
+              </div>
+              <button type="button" id="btn-google-signout" class="btn-mini">Выйти</button>
+            </div>
+          </div>
+
+          <div id="gsheets-status" class="gsheets-status is-hidden" role="status"></div>
         </section>
       </div>
     </div>
@@ -301,5 +378,24 @@
 
   <!-- MOBILE STICKY VERDICT BAR -->
   <a id="mobile-bar" href="#verdict" class="mobile-bar no-print"></a>
+
+  <!-- CONFIRMATION MODAL FOR SAVING TO GOOGLE DRIVE / GOOGLE SHEETS -->
+  <div id="gsheets-modal" class="modal-backdrop is-hidden no-print" role="dialog" aria-modal="true" aria-labelledby="gsheets-modal-title">
+    <div class="modal-card">
+      <h3 id="gsheets-modal-title" class="modal-title">Сохранить в Google Drive (Google Sheets)</h3>
+      <p id="gsheets-modal-desc" class="modal-desc">
+        Будет создан новый файл Google Sheets в вашем Google Drive с полными параметрами расчёта, выбранной точкой на карте и сравнением всех 10 культур.
+      </p>
+      <div class="modal-field">
+        <label for="gsheets-filename-input" id="gsheets-filename-label" class="modal-label">Название нового файла</label>
+        <input id="gsheets-filename-input" type="text" class="modal-input" maxlength="160" />
+      </div>
+      <div id="gsheets-modal-summary" class="modal-summary mono"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-gsheets-cancel" class="btn-secondary">Отмена</button>
+        <button type="button" id="btn-gsheets-confirm" class="btn-sheets">Создать и сохранить</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
